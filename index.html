@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kirim Saldo</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#f2f2f2;
+    margin:0;
+    display:flex;
+    justify-content:center;
+}
+
+.container{
+    width:95%;
+    max-width:420px;
+    margin-top:20px;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 5px 15px rgba(0,0,0,.1);
+}
+
+.header{
+    background:#0f6a63;
+    color:white;
+    text-align:center;
+    padding:25px;
+}
+
+.content{
+    padding:20px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    margin-top:12px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:15px;
+}
+
+.btn{
+    width:100%;
+    padding:15px;
+    margin-top:15px;
+    border:none;
+    border-radius:12px;
+    background:#0f6a63;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.hidden{display:none;}
+
+.loading{
+    text-align:center;
+    padding:35px;
+}
+
+.spinner{
+    border:5px solid #eee;
+    border-top:5px solid #0f6a63;
+    border-radius:50%;
+    width:45px;
+    height:45px;
+    animation:spin 1s linear infinite;
+    margin:auto;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg);}
+}
+
+.history{
+    background:#fafafa;
+    padding:10px;
+    border-radius:10px;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- FORM -->
+<div class="card" id="formPage">
+
+<div class="header">
+<h2>Kirim Saldo</h2>
+<p>Kirim ke sesama pengguna</p>
+</div>
+
+<div class="content">
+
+<input type="tel"
+id="telepon"
+inputmode="numeric"
+pattern="[0-9]*"
+placeholder="No Telepon Tujuan">
+
+<input type="text"
+id="nominal"
+placeholder="Nominal Kirim"
+oninput="formatRupiah(this)">
+
+<button class="btn" onclick="kirim()">Kirim Sekarang</button>
+
+</div>
+</div>
+
+<!-- LOADING -->
+<div class="card hidden" id="loading">
+<div class="loading">
+<div class="spinner"></div>
+<p>Mengirim saldo...</p>
+</div>
+</div>
+
+<!-- HASIL -->
+<div class="card hidden" id="hasil">
+<div class="content" style="text-align:center">
+
+<h3>✅ Transaksi anda sedang diproses</h3>
+<p>Mohon tunggu konfirmasi sistem.</p>
+
+<h4>Riwayat Pengiriman</h4>
+<div id="riwayat"></div>
+
+<button class="btn" onclick="ulang()">Kirim Lagi</button>
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// FORMAT RUPIAH
+function formatRupiah(input){
+let angka = input.value.replace(/[^0-9]/g,'');
+input.value = angka
+? "Rp " + Number(angka).toLocaleString("id-ID")
+: "";
+}
+
+// KIRIM
+function kirim(){
+
+let telp = telepon.value;
+let nominal = document.getElementById("nominal").value;
+
+if(!telp || !nominal){
+alert("Lengkapi data!");
+return;
+}
+
+formPage.classList.add("hidden");
+loading.classList.remove("hidden");
+
+setTimeout(()=>{
+
+loading.classList.add("hidden");
+hasil.classList.remove("hidden");
+
+simpanRiwayat(telp, nominal);
+tampilRiwayat();
+
+},2000);
+}
+
+// SIMPAN KE HP
+function simpanRiwayat(telp, nominal){
+
+let data = JSON.parse(localStorage.getItem("kirimSaldo")) || [];
+
+data.unshift({
+telp,
+nominal,
+tanggal:new Date().toLocaleString()
+});
+
+localStorage.setItem("kirimSaldo", JSON.stringify(data));
+}
+
+// TAMPILKAN RIWAYAT
+function tampilRiwayat(){
+
+let data = JSON.parse(localStorage.getItem("kirimSaldo")) || [];
+
+riwayat.innerHTML="";
+
+data.forEach(d=>{
+riwayat.innerHTML += `
+<div class="history">
+Tujuan: ${d.telp}<br>
+Nominal: ${d.nominal}<br>
+<small>${d.tanggal}</small>
+</div>`;
+});
+}
+
+function ulang(){
+location.reload();
+}
+
+tampilRiwayat();
+
+</script>
+
+</body>
+</html>
